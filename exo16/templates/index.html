@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Page d'accueil (route "/") : le tableau des personnes lues dans MySQL. Fichier dans "templates" (ch.6 slide 115). -->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TP7 Flask + MySQL - Persons</title>
+    <!-- Le CSS est dans le dossier "static" (ch.6 slide 115) -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <table id="tablePersons">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Boucle Jinja : une ligne <tr> par ligne lue dans la base. "data" vient de app.py (ch.7 slide 104, ch.6 slide 140) -->
+                {% for d in data %}
+                <tr>
+                    <!-- Chaque d est un tuple (id, nom, prenom, points) : d[0], d[1]... (ch.7 slide 104). Le N° affiché est l'id de la base : c'est lui qu'on tape dans les formulaires Modifier/Supprimer -->
+                    <td>{{ d[0] }}</td>
+                    <td>{{ d[1] }}</td>
+                    <td>{{ d[2] }}</td>
+                    <!-- "%g"|format enlève le .0 inutile (5.0 s'affiche 5) -->
+                    <td>{{ "%g"|format(d[3]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Résumé : variables "lignes" et "points" calculées dans app.py (ch.6 slides 126 et 128) -->
+        <div id="resume">
+            <span id="nbLignes">{{ lignes }} ligne(s)</span>
+            <span id="totalPoints">Total point(s)= {{ points }}</span>
+        </div>
+
+        <!-- Boutons de contrôle : chaque lien appelle une route de app.py (ch.6 slides 105-108, schéma TP7 slide 49) -->
+        <div id="controles">
+            <a href="/dataJson" class="btn btnConsole">Console Tableau</a>
+            <a href="/formDelete" class="btn btnSupprimer">Supprimer</a>
+            <a href="/formUpdate" class="btn btnModifier">Modifier</a>
+            <a href="/formAdd" class="btn btnAjouter">Ajouter</a>
+        </div>
+    </div>
+</body>
+</html>
