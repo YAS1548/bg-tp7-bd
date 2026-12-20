@@ -26,24 +26,44 @@ def formAdd():
     return render_template('formAdd.html')
 
 
+# Route /addPerson : réception puis insertion des données du formulaire
+# Cours Slide 108 : lecture des valeurs POST, connexion, INSERT et commit.
+
 @app.route('/addPerson', methods=['POST'])
 def doAddPerson():
+    # Récupération des champs HTML envoyés avec la méthode POST.
+    # Les names doivent correspondre exactement aux formulaires HTML.
     nom = request.form['valNom']
     prenom = request.form['valPrenom']
     points = request.form['valPoints']
 
+    # Ouverture d'une connexion vers la base db_persons.
     conn = mysql.connect()
+
+    # Création du curseur permettant d'exécuter les requêtes SQL.
     cursor = conn.cursor()
-    cursor.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM person")
-    new_id = cursor.fetchone()[0]
+
+
+    cursor.execute("SELECT max(id) from PERSON")       # calcul du nouvel id
+    max_ID = cursor.fetchall()[0][0]
+    new_ID = str(max_ID + 1)
+   
+
     cursor.execute(
-        "INSERT INTO person VALUES (%s, %s, %s, %s)",
-        (new_id, nom, prenom, points)
+      "INSERT INTO person VALUES("+new_ID+', "'+nom+'", "'+prenom+'",'+points+')'
     )
+
+    # Validation de la modification dans la base de données.
     conn.commit()
+
+    # Fermeture du curseur puis de la connexion pour libérer les ressources.
     cursor.close()
     conn.close()
+
+    # Redirection vers le formulaire d'ajout après insertion.
+    # Cours Slide 109 : réponse HTTP envoyée après l'action.
     return redirect('/formAdd')
+
 
 
 @app.route('/formUpdate')
@@ -53,7 +73,7 @@ def formUpdate():
 
 @app.route('/updatePerson', methods=['POST'])
 def doUpdatePerson():
-    person_id = request.form['valId']
+    id = request.form['valId']
     nom = request.form['valNom']
     prenom = request.form['valPrenom']
     points = request.form['valPoints']
@@ -62,7 +82,7 @@ def doUpdatePerson():
     cursor = conn.cursor()
     cursor.execute(
         "UPDATE person SET nom=%s, prenom=%s, points=%s WHERE id=%s",
-        (nom, prenom, points, person_id)
+        (nom, prenom, points, id)
     )
     conn.commit()
     cursor.close()
@@ -77,11 +97,11 @@ def formDelete():
 
 @app.route('/deletePerson', methods=['POST'])
 def deletePerson():
-    person_id = request.form['valId']
+    id = request.form['valId']
 
     conn = mysql.connect()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM person WHERE id=%s", (person_id,))
+    cursor.execute("DELETE FROM person WHERE id=%s", (id,))
     conn.commit()
     cursor.close()
     conn.close()

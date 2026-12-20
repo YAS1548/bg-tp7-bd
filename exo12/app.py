@@ -1,8 +1,4 @@
-# Importation de Flask : création du serveur Web et des pages dynamiques.
-# render_template charge un fichier HTML depuis le dossier templates.
-# request permet de récupérer les données du formulaire POST.
-# redirect permet de revenir vers une autre route Flask.
-# Cours Slide 97.
+
 from flask import Flask, render_template, request, redirect
 
 # Importation du connecteur Flask-MySQL (Cours Slide 98).
@@ -53,18 +49,14 @@ def doAddPerson():
     # Création du curseur permettant d'exécuter les requêtes SQL.
     cursor = conn.cursor()
 
-    # Recherche du prochain identifiant disponible.
-    # COALESCE(MAX(id), 0) évite une erreur lorsque la table est vide.
-    # TP7 Slide 33 : ajouter 1 au plus grand identifiant existant.
-    cursor.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM person")
-    new_id = cursor.fetchone()[0]
 
-    # Requête préparée INSERT.
-    # Les symboles %s permettent d'envoyer les valeurs séparément du SQL.
-    # Cette pratique évite les injections SQL.
+    cursor.execute("SELECT max(id) from PERSON")       # calcul du nouvel id
+    max_ID = cursor.fetchall()[0][0]
+    new_ID = str(max_ID + 1)
+   
+
     cursor.execute(
-        "INSERT INTO person VALUES (%s, %s, %s, %s)",
-        (new_id, nom, prenom, points)
+      "INSERT INTO person VALUES("+new_ID+', "'+nom+'", "'+prenom+'",'+points+')'
     )
 
     # Validation de la modification dans la base de données.

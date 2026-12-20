@@ -32,28 +32,38 @@ def formAdd():
 
 @app.route('/addPerson', methods=['POST'])
 def doAddPerson():
-    # Récupération des champs du formulaire (Cours slide 108)
+    # Récupération des champs HTML envoyés avec la méthode POST.
+    # Les names doivent correspondre exactement aux formulaires HTML.
     nom = request.form['valNom']
     prenom = request.form['valPrenom']
     points = request.form['valPoints']
 
-    conn = mysql.connect()       # Connexion à MySQL (Cours slide 108)
-    cursor = conn.cursor()       # Curseur pour exécuter SQL (Cours slide 108)
+    # Ouverture d'une connexion vers la base db_persons.
+    conn = mysql.connect()
 
-    # Nouvel identifiant = maximum + 1 (TP7 slide 33)
-    cursor.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM person")
-    new_id = cursor.fetchone()[0]
+    # Création du curseur permettant d'exécuter les requêtes SQL.
+    cursor = conn.cursor()
 
-    # INSERT préparé : %s protège les données (Cours slide 108)
+
+    cursor.execute("SELECT max(id) from PERSON")       # calcul du nouvel id
+    max_ID = cursor.fetchall()[0][0]
+    new_ID = str(max_ID + 1)
+   
+
     cursor.execute(
-        "INSERT INTO person VALUES (%s, %s, %s, %s)",
-        (new_id, nom, prenom, points)
+      "INSERT INTO person VALUES("+new_ID+', "'+nom+'", "'+prenom+'",'+points+')'
     )
-    conn.commit()                # Validation de l'insertion (Cours slide 108)
+
+    # Validation de la modification dans la base de données.
+    conn.commit()
+
+    # Fermeture du curseur puis de la connexion pour libérer les ressources.
     cursor.close()
     conn.close()
 
-    return redirect('/formAdd')  # Retour au formulaire (Cours slide 109)
+    # Redirection vers le formulaire d'ajout après insertion.
+    # Cours Slide 109 : réponse HTTP envoyée après l'action.
+    return redirect('/formAdd')# Retour au formulaire (Cours slide 109)
 
 
 @app.route('/formUpdate')
@@ -64,7 +74,7 @@ def formUpdate():
 
 @app.route('/updatePerson', methods=['POST'])
 def doUpdatePerson():
-    person_id = request.form['valId']
+    id = request.form['valId']
     nom = request.form['valNom']
     prenom = request.form['valPrenom']
     points = request.form['valPoints']
@@ -75,7 +85,7 @@ def doUpdatePerson():
     # UPDATE avec WHERE : modification de la bonne personne
     cursor.execute(
         "UPDATE person SET nom=%s, prenom=%s, points=%s WHERE id=%s",
-        (nom, prenom, points, person_id)
+        (nom, prenom, points, id)
     )
     conn.commit()                # Validation de la mise à jour (Cours slide 108)
     cursor.close()
